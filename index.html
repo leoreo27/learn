@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>角色養成小清單</title>
+<style>
+  :root {
+    --bg: #14161f;
+    --surface: #1e212e;
+    --surface-2: #262a3a;
+    --text: #eceef5;
+    --muted: #9aa1b5;
+    --accent: #e8b34b;
+    --accent-text: #1a1405;
+    --danger: #e06c5f;
+    --border: #333850;
+    --radius: 14px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
+    min-height: 100vh;
+    padding: 32px 16px 64px;
+  }
+  .wrap { max-width: 640px; margin: 0 auto; }
+  h1 { font-size: 28px; letter-spacing: 0.02em; }
+  .subtitle { color: var(--muted); margin-top: 6px; font-size: 14px; line-height: 1.6; }
+  .notice {
+    margin-top: 16px; padding: 10px 14px; font-size: 13px; line-height: 1.6;
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: var(--radius); color: var(--muted);
+  }
+  .notice strong { color: var(--accent); font-weight: 600; }
+  form.add {
+    margin-top: 20px; padding: 16px;
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: var(--radius);
+    display: grid; gap: 12px;
+  }
+  .row { display: grid; grid-template-columns: 1fr 130px; gap: 12px; }
+  label { display: grid; gap: 6px; font-size: 13px; color: var(--muted); }
+  input, select {
+    background: var(--surface-2); color: var(--text);
+    border: 1px solid var(--border); border-radius: 10px;
+    padding: 10px 12px; font-size: 15px; font-family: inherit; width: 100%;
+  }
+  input:focus, select:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
+  button.add-btn {
+    background: var(--accent); color: var(--accent-text);
+    border: none; border-radius: 10px; padding: 12px;
+    font-size: 15px; font-weight: 700; font-family: inherit; cursor: pointer;
+  }
+  button.add-btn:hover { filter: brightness(1.07); }
+  .summary { margin: 24px 2px 12px; color: var(--muted); font-size: 14px; }
+  .summary strong { color: var(--text); }
+  ul.list { list-style: none; display: grid; gap: 12px; }
+  li.card {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 16px;
+    display: grid; gap: 10px;
+  }
+  .card-top { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+  .name { font-size: 18px; font-weight: 700; word-break: break-word; }
+  .badge {
+    flex: none; font-size: 12px; font-weight: 700; color: var(--accent-text);
+    background: var(--accent); border-radius: 999px; padding: 3px 10px;
+  }
+  .pips { display: flex; gap: 6px; }
+  .pip {
+    width: 26px; height: 8px; border-radius: 999px;
+    background: var(--surface-2); border: 1px solid var(--border);
+  }
+  .pip.on { background: var(--accent); border-color: var(--accent); }
+  .note { color: var(--muted); font-size: 14px; line-height: 1.6; word-break: break-word; }
+  .card-actions { display: flex; align-items: center; gap: 12px; }
+  .card-actions label { display: flex; align-items: center; gap: 8px; }
+  .card-actions select { width: auto; padding: 6px 10px; font-size: 14px; }
+  button.delete {
+    margin-left: auto; background: none; border: 1px solid var(--border);
+    color: var(--danger); border-radius: 10px; padding: 7px 14px;
+    font-size: 14px; font-family: inherit; cursor: pointer;
+  }
+  button.delete:hover { border-color: var(--danger); }
+  .empty {
+    text-align: center; color: var(--muted); padding: 40px 16px;
+    border: 1px dashed var(--border); border-radius: var(--radius); line-height: 1.8;
+  }
+  @media (max-width: 480px) {
+    .row { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>角色養成小清單</h1>
+  <p class="subtitle">記錄每隻角色突破到幾、還差什麼。慢慢養，不急。</p>
+  <p class="notice"><strong>第一版</strong>：資料先存在這台瀏覽器裡，重新整理不會消失，
+  但換裝置看不到。下一版會接上雲端後台。</p>
+
+  <form class="add" id="add-form">
+    <div class="row">
+      <label>角色名稱
+        <input id="name" type="text" placeholder="例如：太烏" maxlength="30" required>
+      </label>
+      <label>突破
+        <select id="breakthrough">
+          <option value="0">突破 0</option>
+          <option value="1">突破 1</option>
+          <option value="2">突破 2</option>
+          <option value="3">突破 3</option>
+          <option value="4" selected>突破 4</option>
+          <option value="5">突破 5</option>
+          <option value="6">突破 6（全滿）</option>
+        </select>
+      </label>
+    </div>
+    <label>備註（可留空）
+      <input id="note" type="text" placeholder="例如：真心喜歡，突破 4 已拿到大部分加成" maxlength="80">
+    </label>
+    <button class="add-btn" type="submit">加入清單</button>
+  </form>
+
+  <p class="summary" id="summary"></p>
+  <ul class="list" id="list"></ul>
+  <div class="empty" id="empty" hidden>
+    清單還是空的。<br>在上面輸入第一隻角色，按「加入清單」。
+  </div>
+</div>
+
+<script>
+  const STORAGE_KEY = "character-list-v1";
+  const form = document.getElementById("add-form");
+  const listEl = document.getElementById("list");
+  const summaryEl = document.getElementById("summary");
+  const emptyEl = document.getElementById("empty");
+
+  function load() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (raw) return JSON.parse(raw);
+    } catch (e) { /* 資料壞掉就從空清單開始 */ }
+    return [
+      { id: "seed-1", name: "範例角色", breakthrough: 4, note: "這是範例，可以直接刪除，換成你自己的角色。" }
+    ];
+  }
+
+  function save(items) {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
+  }
+
+  let items = load();
+
+  function render() {
+    listEl.innerHTML = "";
+    emptyEl.hidden = items.length > 0;
+    const maxed = items.filter(i => i.breakthrough === 6).length;
+    summaryEl.innerHTML = items.length
+      ? "共 <strong>" + items.length + "</strong> 隻角色，其中 <strong>" + maxed + "</strong> 隻突破全滿。"
+      : "";
+
+    for (const item of items) {
+      const li = document.createElement("li");
+      li.className = "card";
+
+      const top = document.createElement("div");
+      top.className = "card-top";
+      const name = document.createElement("span");
+      name.className = "name";
+      name.textContent = item.name;
+      const badge = document.createElement("span");
+      badge.className = "badge";
+      badge.textContent = "突破 " + item.breakthrough;
+      top.append(name, badge);
+
+      const pips = document.createElement("div");
+      pips.className = "pips";
+      pips.setAttribute("aria-label", "突破進度 " + item.breakthrough + " / 6");
+      for (let i = 1; i <= 6; i++) {
+        const pip = document.createElement("span");
+        pip.className = "pip" + (i <= item.breakthrough ? " on" : "");
+        pips.appendChild(pip);
+      }
+
+      li.append(top, pips);
+
+      if (item.note) {
+        const note = document.createElement("p");
+        note.className = "note";
+        note.textContent = item.note;
+        li.appendChild(note);
+      }
+
+      const actions = document.createElement("div");
+      actions.className = "card-actions";
+
+      const label = document.createElement("label");
+      label.textContent = "調整突破";
+      const select = document.createElement("select");
+      for (let i = 0; i <= 6; i++) {
+        const opt = document.createElement("option");
+        opt.value = i;
+        opt.textContent = "突破 " + i;
+        opt.selected = i === item.breakthrough;
+        select.appendChild(opt);
+      }
+      select.addEventListener("change", () => {
+        item.breakthrough = Number(select.value);
+        save(items);
+        render();
+      });
+      label.appendChild(select);
+
+      const del = document.createElement("button");
+      del.type = "button";
+      del.className = "delete";
+      del.textContent = "刪除";
+      del.addEventListener("click", () => {
+        if (!confirm("確定要刪除「" + item.name + "」嗎？")) return;
+        items = items.filter(i => i.id !== item.id);
+        save(items);
+        render();
+      });
+
+      actions.append(label, del);
+      li.appendChild(actions);
+      listEl.appendChild(li);
+    }
+  }
+
+  form.addEventListener("submit", (e) => {
+    e.preventDefault();
+    const name = document.getElementById("name").value.trim();
+    if (!name) return;
+    items.unshift({
+      id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
+      name,
+      breakthrough: Number(document.getElementById("breakthrough").value),
+      note: document.getElementById("note").value.trim()
+    });
+    save(items);
+    form.reset();
+    document.getElementById("breakthrough").value = "4";
+    render();
+  });
+
+  render();
+</script>
+</body>
+</html>
