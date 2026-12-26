@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>一句話小頁面</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    min-height: 100vh;
+    display: grid;
+    place-items: center;
+    padding: 24px;
+    background: #f4f1ea;
+    color: #2b2b2b;
+    font-family: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
+    transition: background 0.4s ease;
+  }
+  main { text-align: center; max-width: 560px; }
+  h1 {
+    font-size: clamp(32px, 7vw, 52px);
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    line-height: 1.4;
+  }
+  p { margin-top: 16px; color: #6b675f; font-size: 15px; line-height: 1.7; }
+  button {
+    margin-top: 32px;
+    padding: 12px 28px;
+    font-size: 16px;
+    font-family: inherit;
+    color: #fff;
+    background: #2b2b2b;
+    border: none;
+    border-radius: 999px;
+    cursor: pointer;
+  }
+  button:hover { opacity: 0.85; }
+</style>
+</head>
+<body>
+<main>
+  <h1 id="sentence">今天慢慢來就好。</h1>
+  <p>這是練習 GitHub 的一頁小網站。按下面的按鈕，句子和背景顏色會換。</p>
+  <button id="change" type="button">換一句</button>
+</main>
+<script>
+  const pages = [
+    { text: "今天慢慢來就好。", bg: "#f4f1ea" },
+    { text: "先休息，也是一種前進。", bg: "#e8efe9" },
+    { text: "小小一步，也算一步。", bg: "#e9edf5" },
+    { text: "不用一次想完所有事。", bg: "#f5e9e9" }
+  ];
+  let index = 0;
+  const sentence = document.getElementById("sentence");
+  document.getElementById("change").addEventListener("click", () => {
+    index = (index + 1) % pages.length;
+    sentence.textContent = pages[index].text;
+    document.body.style.background = pages[index].bg;
+  });
+</script>
+</body>
+</html>
